@@ -1,0 +1,22 @@
+# SwiftPM and Xcode build output
+.build/
+build/
+DerivedData/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+
+# macOS
+.DS_Store
+
+# Design-tool working files. The design canvas needs the tool's generated runtime
+# (support.js), which is not ours to redistribute.
+*.dc.html
+support.js
+.thumbnail
+
+# Signing material must never be committed
+*.p12
+*.pem
+*.key
+*.cer
