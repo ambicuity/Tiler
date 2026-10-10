@@ -16,7 +16,7 @@ background or identity.
 
 ## Enforcement
 
-To report unacceptable behavior, contact the maintainer, [@riteshr19](https://github.com/riteshr19),
+To report unacceptable behavior, contact the maintainer, [@ambicuity](https://github.com/ambicuity),
 privately on GitHub. Reports are handled confidentially.
 
 Maintainers may edit or remove comments, commits and other contributions that break
