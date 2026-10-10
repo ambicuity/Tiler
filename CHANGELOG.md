@@ -4,7 +4,9 @@ All notable changes to Tiler are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]: first public version (1.0.0)
+## [Unreleased]
+
+## [1.0.0] - 2026-10-10: first public version (pre-release)
 
 ### Added
 - Keyboard shortcuts that place the focused window in halves, corners, thirds and

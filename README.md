@@ -21,6 +21,21 @@ material, needs no account, and never touches the network.
   full Xcode 26 (for the Xcode project and UI tests).
 - The **Accessibility** permission, granted on first run. See [Permissions](#permissions).
 
+## Install
+
+1. Download `Tiler-<version>.dmg` from [Releases](https://github.com/ambicuity/Tiler/releases).
+2. Optionally, check it against the SHA-256 published with the release:
+   `shasum -a 256 ~/Downloads/Tiler-<version>.dmg`
+3. Open the disk image and drag **Tiler** into **Applications**.
+4. Open Tiler. macOS says it can't verify the app, so click **Done**.
+5. Open **System Settings › Privacy & Security**, scroll to the message about Tiler, click
+   **Open Anyway**, and confirm. Or from Terminal:
+   `xattr -dr com.apple.quarantine /Applications/Tiler.app`
+6. Grant **Accessibility** when the onboarding asks.
+
+Releases need an Apple silicon Mac. To run Tiler on an Intel Mac, or if you'd rather not
+run a downloaded app, build it yourself (below).
+
 ## Build and run
 
 ### SwiftPM (works with only the Command Line Tools)
@@ -277,7 +292,12 @@ Verified on macOS 26.5.1, one 1680×1050 display, with only the Command Line Too
 ## Distribution
 
 Controlling other apps' windows through Accessibility isn't allowed inside the App
-Sandbox, so Tiler ships outside it: Developer ID, hardened runtime and notarization.
+Sandbox, so Tiler ships outside it. Builds on the
+[Releases](https://github.com/ambicuity/Tiler/releases) page are signed with the
+project's own "Tiler Local Signing" certificate with the hardened runtime, but they are
+**not notarized by Apple**, because notarization requires a paid Apple Developer
+membership. They are built for Apple silicon. Developer ID signing and notarization
+remain the goal.
 Updates (for example Sparkle) would plug in as a separate module; the engine doesn't
 depend on any update mechanism. Launch at login uses `SMAppService`.
 
