@@ -1,6 +1,6 @@
 # Tiler
 
-[![CI](https://github.com/riteshr19/Tiler/actions/workflows/ci.yml/badge.svg)](https://github.com/riteshr19/Tiler/actions/workflows/ci.yml)
+[![CI](https://github.com/ambicuity/Tiler/actions/workflows/ci.yml/badge.svg)](https://github.com/ambicuity/Tiler/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![macOS 26+](https://img.shields.io/badge/macOS-26%2B-black)
 ![Swift 6.2](https://img.shields.io/badge/Swift-6.2-orange)
