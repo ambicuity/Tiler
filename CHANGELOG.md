@@ -8,6 +8,11 @@ All notable changes to Tiler are listed here. The format follows
 
 ## [1.0.1] - 2026-12-29
 
+### Changed
+- Releases are signed with a Developer ID certificate and notarized by Apple, so macOS opens
+  them without a workaround. Coming from 1.0.0, macOS may ask for Accessibility access again,
+  because the signature changed.
+
 ### Fixed
 - Settings files that Tiler can't fully read, including files from a newer version, are
   copied aside before anything is saved. One unreadable layout, rule or shortcut no longer

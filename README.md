@@ -27,11 +27,8 @@ material, needs no account, and never touches the network.
 2. Optionally, check it against the SHA-256 published with the release:
    `shasum -a 256 ~/Downloads/Tiler-<version>.dmg`
 3. Open the disk image and drag **Tiler** into **Applications**.
-4. Open Tiler. macOS says it can't verify the app, so click **Done**.
-5. Open **System Settings › Privacy & Security**, scroll to the message about Tiler, click
-   **Open Anyway**, and confirm. Or from Terminal:
-   `xattr -dr com.apple.quarantine /Applications/Tiler.app`
-6. Grant **Accessibility** when the onboarding asks.
+4. Open Tiler and confirm that you want to open an app downloaded from the internet.
+5. Grant **Accessibility** when the onboarding asks.
 
 Releases need an Apple silicon Mac. To run Tiler on an Intel Mac, or if you'd rather not
 run a downloaded app, build it yourself (below).
@@ -296,10 +293,9 @@ end-to-end suite (60 passed, the same 5 skipped) and all 10 XCUITests in `UITest
 Controlling other apps' windows through Accessibility isn't allowed inside the App
 Sandbox, so Tiler ships outside it. Builds on the
 [Releases](https://github.com/ambicuity/Tiler/releases) page are signed with the
-project's own "Tiler Local Signing" certificate with the hardened runtime, but they are
-**not notarized by Apple**, because notarization requires a paid Apple Developer
-membership. They are built for Apple silicon. Developer ID signing and notarization
-remain the goal.
+developer's Developer ID certificate with the hardened runtime and, from 1.0.1 on, notarized
+by Apple. (1.0.0 was signed with a local certificate and not notarized.) They are built for
+Apple silicon.
 Updates (for example Sparkle) would plug in as a separate module; the engine doesn't
 depend on any update mechanism. Launch at login uses `SMAppService`.
 
