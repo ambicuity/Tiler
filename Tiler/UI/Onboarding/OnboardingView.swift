@@ -53,26 +53,26 @@ struct OnboardingView: View {
 
     private var why: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Tiler needs one permission").font(.title.weight(.semibold))
-            Text("Tiler needs Accessibility permission to detect and reposition application windows.")
+            Text(Edition.whyTitle).font(.title.weight(.semibold))
+            Text(Edition.whyMessage)
                 .font(.title3)
                 .fixedSize(horizontal: false, vertical: true)
-            Label("Tiler never reads document or window contents — only where windows are and how big they are.", systemImage: "lock.shield")
+            Label(Edition.whySymbolText, systemImage: "lock.shield")
             Label("Tiler needs no network access. Nothing about your windows leaves your Mac.", systemImage: "hand.raised")
-            Label("Tiler asks for nothing else.", systemImage: "checkmark.circle")
+            Label(Edition.permissions, systemImage: "checkmark.circle")
         }
         .frame(maxWidth: 460)
     }
 
     private var grant: some View {
         VStack(spacing: 18) {
-            Image(systemName: "accessibility").font(.system(size: 52)).foregroundStyle(Color.accentColor).accessibilityHidden(true)
-            Text("Turn on Tiler in Accessibility").font(.title.weight(.semibold))
-            Text("In System Settings › Privacy & Security › Accessibility, switch on Tiler. You can come straight back here — Tiler notices by itself.")
+            Image(systemName: Edition.grantSymbol).font(.system(size: 52)).foregroundStyle(Color.accentColor).accessibilityHidden(true)
+            Text(Edition.grantTitle).font(.title.weight(.semibold))
+            Text(Edition.grantMessage)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: 440)
-            Button("Open Accessibility Settings") {
+            Button(Edition.setupButton) {
                 env.accessibility.requestPermission()
                 env.accessibility.openSystemSettings()
             }
@@ -83,7 +83,7 @@ struct OnboardingView: View {
             } else {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
-                    Text("Waiting for permission…").foregroundStyle(.secondary)
+                    Text(Edition.waiting).foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
                 if env.accessibility.suggestsReAdding {

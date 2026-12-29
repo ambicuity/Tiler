@@ -28,7 +28,7 @@ struct AboutPage: View {
 
             Section("Privacy") {
                 Label("No account, no analytics, no advertising, no tracking.", systemImage: "hand.raised")
-                Label("No network access. Window titles and app information never leave your Mac.", systemImage: "lock.shield")
+                Label("No network access. Information about your windows and apps never leaves your Mac.", systemImage: "lock.shield")
                 Label("Settings are stored locally in Application Support.", systemImage: "square.and.arrow.down")
             }
 
@@ -54,7 +54,7 @@ struct AboutPage: View {
             } header: {
                 Text("Developer")
             } footer: {
-                Text("The overlay shows display frames, the window frame, cursor, snap zone, Accessibility state and the last command. Nothing is recorded or sent anywhere.")
+                Text("The overlay shows display frames, the window frame, cursor, snap zone, permission state and the last command. Nothing is recorded or sent anywhere.")
             }
         }
         .formStyle(.grouped)

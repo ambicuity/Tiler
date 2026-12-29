@@ -35,7 +35,7 @@ enum SettingsSearch {
         ("Wrap around displays", ["monitor", "screen", "cycle"], .displays),
         ("Restore windows when a display reconnects", ["monitor", "reconnect", "park"], .displays),
         ("Pause on a display", ["exclude", "monitor", "disable"], .displays),
-        ("Accessibility permission", ["privacy", "security", "permission"], .accessibility),
+        (Edition.searchTitle, ["privacy", "security", "permission"], .accessibility),
         ("Test window movement", ["test", "try"], .accessibility),
         ("Export configuration", ["backup", "export", "file"], .about),
         ("Import configuration", ["restore", "import", "file"], .about),

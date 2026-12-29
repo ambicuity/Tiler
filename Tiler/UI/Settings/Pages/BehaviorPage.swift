@@ -11,6 +11,11 @@ struct BehaviorPage: View {
         Form {
             Section("Dragging") {
                 Toggle("Snap by dragging windows", isOn: settings.behaviorBinding(\.dragToSnapEnabled))
+                if !Edition.canReadNativeTiling {
+                    LabeledContent("If macOS also tiles windows at screen edges, turn that off") {
+                        Button("Open Desktop & Dock Settings") { NativeTiling.openDesktopSettings() }
+                    }
+                }
                 if behavior.dragToSnapEnabled, NativeTiling.isEdgeDragTilingEnabled {
                     VStack(alignment: .leading, spacing: 6) {
                         Label("macOS window tiling is also on", systemImage: "exclamationmark.triangle")
@@ -45,9 +50,11 @@ struct BehaviorPage: View {
                         Text("Next to a tiled window, suggests the space that's left (for example 60 / 40).")
                     }
                     Toggle("Thirds follow portrait displays", isOn: settings.behaviorBinding(\.snap.thirdsFollowOrientation))
-                    Toggle(isOn: settings.behaviorBinding(\.restoreSizeOnUnsnap)) {
-                        Text("Restore size when dragging a window out of its zone")
-                        Text("A snapped window gets back the size it had before Tiler placed it.")
+                    if Edition.supportsRestoreOnUnsnap {
+                        Toggle(isOn: settings.behaviorBinding(\.restoreSizeOnUnsnap)) {
+                            Text("Restore size when dragging a window out of its zone")
+                            Text("A snapped window gets back the size it had before Tiler placed it.")
+                        }
                     }
                 }
                 .disabled(!behavior.dragToSnapEnabled)

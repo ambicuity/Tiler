@@ -9,6 +9,8 @@ enum NativeTiling {
 
     /// Absent keys mean the system default, which is *on*.
     static var isEdgeDragTilingEnabled: Bool {
+        // The sandbox hides this setting; assuming "on" would show a warning nobody could clear.
+        guard Edition.canReadNativeTiling else { return false }
         let domain = domainName as CFString
         CFPreferencesAppSynchronize(domain)
         let edge = CFPreferencesCopyAppValue("EnableTilingByEdgeDrag" as CFString, domain) as? Bool ?? true

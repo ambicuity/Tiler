@@ -2,6 +2,10 @@
 //
 //   Scripts/build-app.sh && swift Scripts/e2e.swift
 //   E2E_ONLY=unsnap swift Scripts/e2e.swift     # trace the unsnap drag frame by frame
+//   E2E_STORE=1 swift Scripts/e2e.swift         # the App Store build (Scripts/build-appstore.sh)
+//
+// The App Store build needs the "Tiler" shortcut in Shortcuts, and permission to run it: macOS
+// asks on the first run. It is opened through Launch Services, so that permission is its own.
 //
 // The runner must have Accessibility access (run it from a terminal app that has it).
 // It builds a small fixture app (Scripts/e2e-fixture.swift) into a temporary folder and
@@ -26,7 +30,11 @@ guard AXIsProcessTrusted() else {
 }
 
 let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-let tilerBinary = repo.appending(path: "build/Tiler.app/Contents/MacOS/Tiler")
+let isStore = ProcessInfo.processInfo.environment["E2E_STORE"] == "1"
+let tilerApp = repo.appending(path: isStore ? "build/appstore/Tiler.app" : "build/Tiler.app")
+let tilerBinary = tilerApp.appending(path: "Contents/MacOS/Tiler")
+/// Moves through Shortcuts take about a quarter of a second each, and pinning takes two.
+let extraSettle = isStore ? 0.7 : 0
 guard FileManager.default.isExecutableFile(atPath: tilerBinary.path) else {
     print("✘ \(tilerBinary.path) not found — run Scripts/build-app.sh first.")
     exit(2)
@@ -122,7 +130,7 @@ func key(_ code: CGKeyCode, _ flags: CGEventFlags = [], settle: Double = 0.5) {
         event?.post(tap: .cghidEventTap)
     }
     releaseModifiers()
-    pause(settle)
+    pause(settle + extraSettle)
 }
 
 func type(_ text: String) {
@@ -241,27 +249,61 @@ func drag(_ window: AXUIElement, to target: CGPoint, trace: Bool = false) -> [St
     let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
     let order = list.filter { ($0["kCGWindowLayer"] as? Int) == 0 }.compactMap { $0["kCGWindowOwnerName"] as? String }
     mouse(.leftMouseUp, target)
-    pause(1.0)
+    pause(1.0 + extraSettle)
     if trace { print("  after release: \(frame(window).map(describe) ?? "?")") }
     return order
 }
 
 // MARK: - Tiler process
 
-let tilerID = "app.tiler.Tiler"
+let tilerID = isStore ? "engineer.riteshrana.tiler" : "app.tiler.Tiler"
 let wasRunning = !NSRunningApplication.runningApplications(withBundleIdentifier: tilerID).isEmpty
-for app in NSRunningApplication.runningApplications(withBundleIdentifier: tilerID) { app.terminate() }
+// Either edition would answer the same shortcuts, so neither may be running.
+for id in ["app.tiler.Tiler", "engineer.riteshrana.tiler"] {
+    for app in NSRunningApplication.runningApplications(withBundleIdentifier: id) { app.terminate() }
+}
 pause(1.0)
 
-func launchTiler(_ extra: [String] = []) throws -> Process {
-    let process = Process()
-    process.executableURL = tilerBinary
-    process.arguments = ["--ui-testing", "--skip-onboarding", "--no-smart-snap"] + extra
-    process.standardOutput = FileHandle.nullDevice
-    process.standardError = FileHandle.nullDevice
-    try process.run()
-    pause(2.5)
-    return process
+/// The running copy under test, however it was started.
+struct TilerProcess {
+    let app: NSRunningApplication
+    var processIdentifier: pid_t { app.processIdentifier }
+    func terminate() { app.terminate() }
+    func waitUntilExit() {
+        let deadline = Date().addingTimeInterval(5)
+        while !app.isTerminated, Date() < deadline { pause(0.1) }
+    }
+}
+
+struct LaunchFailure: Error {}
+
+func launchTiler(_ extra: [String] = []) throws -> TilerProcess {
+    let arguments = ["--ui-testing", "--skip-onboarding", "--no-smart-snap"] + extra
+    var app: NSRunningApplication?
+    if isStore {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.arguments = arguments
+        configuration.activates = false
+        configuration.createsNewApplicationInstance = true
+        var isDone = false
+        NSWorkspace.shared.openApplication(at: tilerApp, configuration: configuration) { opened, _ in
+            DispatchQueue.main.async { app = opened; isDone = true }
+        }
+        let deadline = Date().addingTimeInterval(10)
+        while !isDone, Date() < deadline { pause(0.1) }
+        pause(5) // setup check and warm-up run
+    } else {
+        let process = Process()
+        process.executableURL = tilerBinary
+        process.arguments = arguments
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        try process.run()
+        pause(2.5)
+        app = NSRunningApplication(processIdentifier: process.processIdentifier)
+    }
+    guard let app else { throw LaunchFailure() }
+    return TilerProcess(app: app)
 }
 
 var tiler = try launchTiler()
@@ -272,7 +314,7 @@ func finish() -> Never {
     fixture.terminate()
     pause(0.5)
     try? FileManager.default.removeItem(at: work)
-    if wasRunning { NSWorkspace.shared.open(repo.appending(path: "build/Tiler.app")) }
+    if wasRunning { NSWorkspace.shared.open(tilerApp) }
     print("\n\(passed) passed, \(failed) failed, \(skipped) skipped")
     exit(failed == 0 ? 0 : 1)
 }
@@ -353,7 +395,7 @@ func layoutEditorTests() {
     }
 
     let windows = ((attribute(axTiler, kAXWindowsAttribute) as? [AnyObject]) ?? []).map { unsafeDowncast($0, to: AXUIElement.self) }
-    guard let settings = windows.first(where: { (attribute($0, kAXTitleAttribute) as? String) == "Tiler Settings" }) else {
+    guard let settings = windows.first(where: { (attribute($0, kAXIdentifierAttribute) as? String) == "TilerSettings" }) else {
         expect("The Settings window opens", false)
         return
     }
@@ -663,7 +705,11 @@ expect("A window dragged to mid-screen moves but keeps its size",
        dropped.map { $0.size == start.size && !matches($0, start) } ?? false,
        "ended at \(dropped.map(describe) ?? "?")")
 
-unsnapScenario(trace: false)
+if isStore {
+    skip("Dragging a snapped window out restores its earlier size", "not part of the App Store edition")
+} else {
+    unsnapScenario(trace: false)
+}
 
 // MARK: - Ignored apps
 

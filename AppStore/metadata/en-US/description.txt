@@ -1,0 +1,37 @@
+Tiler puts your windows where you want them. Press a shortcut, drag to a screen edge, or apply a saved layout, and get back to work.
+
+SNAP FROM THE KEYBOARD
+• Halves, corners, thirds and two-thirds, maximize and center.
+• Press the same half again to cycle through one half, two thirds and one third.
+• Change any shortcut. Tiler warns you when one is already taken.
+
+DRAG TO SNAP
+• Drag a window to an edge or corner, see a live preview, then let go.
+• Smart Snap suggests the space left beside a window you've already placed.
+
+SNAP MODE AND COMMAND PALETTE
+• Pick a zone with the number or arrow keys.
+• Search every action by name, without memorizing shortcuts.
+
+LAYOUTS FOR YOUR WHOLE WORKSPACE
+• Save an arrangement of several apps and bring it back in one step.
+• Start from a preset, capture the windows on screen, or draw your own.
+• Open the apps a layout needs, if you want.
+
+RULES AND PROFILES
+• Give an app its own place whenever it opens.
+• Switch profiles for different kinds of work.
+• Tell Tiler to ignore the apps you'd rather arrange yourself.
+
+EVERY DISPLAY
+• Move windows between displays with a shortcut.
+• Works with portrait, stacked and ultrawide displays.
+• Set the gap between windows and the margin around the screen.
+
+HOW IT WORKS
+App Store apps can't move other apps' windows directly, so Tiler asks Apple's Shortcuts app to do it. The first time you open Tiler, allow it to use Shortcuts and add the Tiler shortcut. Tiler walks you through both steps.
+
+PRIVATE BY DESIGN
+No account, no ads, no analytics and no network access. Tiler sees where windows are, never what's in them, and your settings stay on your Mac.
+
+Requires macOS 26 or later and a Mac with Apple silicon.

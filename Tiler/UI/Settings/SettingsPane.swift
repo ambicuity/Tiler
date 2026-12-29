@@ -14,7 +14,7 @@ enum SettingsPane: String, CaseIterable, Identifiable, Hashable {
         case .shortcuts: "Shortcuts"
         case .appearance: "Appearance"
         case .behavior: "Behavior"
-        case .accessibility: "Accessibility"
+        case .accessibility: Edition.setupPaneTitle
         case .about: "About"
         }
     }
@@ -29,7 +29,7 @@ enum SettingsPane: String, CaseIterable, Identifiable, Hashable {
         case .shortcuts: "keyboard"
         case .appearance: "paintbrush"
         case .behavior: "slider.horizontal.3"
-        case .accessibility: "accessibility"
+        case .accessibility: Edition.setupPaneSymbol
         case .about: "info.circle"
         }
     }

@@ -1,3 +1,4 @@
+#if !APP_STORE
 import AppKit
 
 /// Event-driven permission checks — no polling loop.
@@ -74,3 +75,4 @@ final class PermissionMonitor {
         handler = nil
     }
 }
+#endif

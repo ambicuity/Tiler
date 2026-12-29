@@ -72,8 +72,10 @@ final class CommandExecutor {
             cycleLayout(by: -1)
         case .undo:
             guard ensureReady() else { return }
-            if windows.undo() == nil {
-                notices.toast("Nothing to undo", symbol: "arrow.uturn.backward")
+            switch windows.undo() {
+            case .moved: break
+            case .nothingToDo: notices.toast("Nothing to undo", symbol: "arrow.uturn.backward")
+            case let .failed(window, error): report(.failed(error), for: window)
             }
         case .snap, .center, .makeLarger, .makeSmaller, .moveToEdge, .moveToDisplay, .restore:
             guard ensureReady() else { return }
@@ -132,7 +134,7 @@ final class CommandExecutor {
         accessibility.refresh()
         guard accessibility.isGranted else {
             notices.post(.accessibilityRequired)
-            notices.toast("Give Tiler permission to arrange windows.", symbol: "lock.shield")
+            notices.toast(Edition.toast, symbol: "lock.shield")
             return false
         }
         guard !runtime.isPaused else {
@@ -177,8 +179,10 @@ final class CommandExecutor {
         case let .moveToDisplay(move):
             moveWindow(window, frame: current, from: display, move: move)
         case .restore:
-            if !windows.restore(window) {
-                notices.toast("Tiler hasn't moved this window yet.", symbol: "arrow.uturn.backward")
+            switch windows.restore(window) {
+            case .moved: break
+            case .nothingToDo: notices.toast("Tiler hasn't moved this window yet.", symbol: "arrow.uturn.backward")
+            case let .failed(window, error): report(.failed(error), for: window)
             }
         default:
             break
@@ -270,9 +274,13 @@ final class CommandExecutor {
             notices.toast(reason.message, symbol: "macwindow")
         case .failed(.apiDisabled):
             // macOS stopped trusting Tiler (revoked, or a rebuilt copy).
+            #if APP_STORE
+            accessibility.revalidate() // posts the notice if setup really is incomplete
+            #else
             accessibility.refresh()
             notices.post(.accessibilityRequired)
-            notices.toast("Give Tiler permission to arrange windows.", symbol: "lock.shield")
+            #endif
+            notices.toast(Edition.toast, symbol: "lock.shield")
         case .failed:
             notices.toast(WindowIgnoreReason.notMovable.message, symbol: "macwindow")
         }

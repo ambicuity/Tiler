@@ -1,0 +1,1 @@
+split,screen,layout,resize,shortcut,keyboard,multi,monitor,display,half,thirds,grid,workspace,tiling

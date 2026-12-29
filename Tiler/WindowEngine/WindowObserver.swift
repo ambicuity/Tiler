@@ -1,3 +1,4 @@
+#if !APP_STORE
 import ApplicationServices
 import TilerKit
 
@@ -78,3 +79,4 @@ final class WindowObserver {
         registrations[registration.pid] = nil
     }
 }
+#endif
