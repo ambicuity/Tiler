@@ -1,3 +1,4 @@
+#if !APP_STORE
 import ApplicationServices
 import CoreGraphics
 import TilerKit
@@ -9,6 +10,9 @@ enum WindowMover {
         case moved(CGRect)
         case failed(AXError)
     }
+
+    /// A second write often makes the size stick.
+    static let retriesSize = true
 
     /// Size → position → size: the first size lets a window that is larger than the
     /// destination display fit before it moves; the second corrects apps that clamp size
@@ -35,3 +39,4 @@ enum WindowMover {
         return status == .success ? .moved(AX.frame(window.element) ?? .zero) : .failed(status)
     }
 }
+#endif

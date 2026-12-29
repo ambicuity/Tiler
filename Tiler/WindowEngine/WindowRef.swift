@@ -1,3 +1,4 @@
+#if !APP_STORE
 import ApplicationServices
 import AppKit
 
@@ -19,6 +20,8 @@ struct WindowRef: Hashable {
 
     var frame: CGRect? { AX.frame(element) }
 
+    var isResizable: Bool { AX.isSettable(element, kAXSizeAttribute) }
+
     /// Used only for matching rules and layouts; never logged or stored.
     var title: String? { AX.string(element, kAXTitleAttribute) }
 
@@ -26,3 +29,4 @@ struct WindowRef: Hashable {
 
     var appName: String { application?.localizedName ?? "This app" }
 }
+#endif

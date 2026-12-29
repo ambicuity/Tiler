@@ -76,6 +76,7 @@ final class LayoutRunner {
                 case .applied, .movedWithoutResize: placed += 1
                 case .refused, .failed: break
                 }
+                await Task.yield() // keep Tiler responsive while several windows move
             } else if let assignment = placement.assignment {
                 launching.append(assignment.appName)
                 launch(assignment, frame: placement.frame, displayID: display.id)

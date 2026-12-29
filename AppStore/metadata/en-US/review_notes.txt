@@ -1,0 +1,16 @@
+Tiler is a menu bar window manager. It is sandboxed and does not use the Accessibility API.
+
+HOW WINDOWS ARE MOVED
+Tiler runs a companion shortcut, "Tiler", through Shortcuts Events. It uses the com.apple.security.scripting-targets entitlement with the access group com.apple.shortcuts.run, and no temporary exceptions. Shortcuts is built into macOS, so no other app has to be downloaded. The shortcut uses only Apple's actions: Get Dictionary from Input, Get Dictionary Value, Find Windows, Get Item from List, Resize Window and Move Window. Tiler passes it an app name, a window number and a frame.
+
+SETUP (needed once)
+1. Open Tiler. The welcome window appears.
+2. Continue to "Add the Tiler shortcut" and click "Set Up Shortcut".
+3. Click Allow when macOS asks whether Tiler may control Shortcuts Events.
+4. The Shortcuts app opens. Click "Add Shortcut" and keep the name "Tiler".
+5. Return to Tiler. It notices by itself.
+
+TO TEST
+Open a TextEdit window and press Control-Option-Left Arrow. The window moves to the left half of the screen. All actions are also in Tiler's menu bar icon.
+
+No account is needed. The app makes no network requests and collects no data.

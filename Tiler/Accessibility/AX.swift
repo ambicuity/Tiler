@@ -1,3 +1,4 @@
+#if !APP_STORE
 import ApplicationServices
 import CoreGraphics
 
@@ -93,3 +94,4 @@ enum AX {
         AXUIElementPerformAction(element, action as CFString)
     }
 }
+#endif

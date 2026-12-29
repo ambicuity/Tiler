@@ -57,7 +57,7 @@ private struct DiagnosticsView: View {
             row("Window Frame", runtime.diagnosticWindowFrame.map(format))
             row("Cursor", runtime.diagnosticCursor.map { "\(Int($0.x)), \(Int($0.y))" })
             row("Snap Zone", runtime.diagnosticZone)
-            row("Accessibility", String(describing: env.accessibility.state))
+            row(Edition.setupPaneTitle, String(describing: env.accessibility.state))
             row("Current Command", runtime.lastCommand?.id)
             row("Displays", "\(graph.displays.count) · \(env.status.title)")
         }

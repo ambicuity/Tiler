@@ -1,3 +1,4 @@
+#if !APP_STORE
 import AppKit
 import ApplicationServices
 import Observation
@@ -75,3 +76,4 @@ final class AccessibilityManager {
         }
     }
 }
+#endif

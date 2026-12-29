@@ -32,6 +32,15 @@ enum WindowList {
         return entries
     }
 
+    /// Every ordinary window an app has, including minimized ones and other Spaces.
+    static func allIDs(of pid: pid_t) -> Set<CGWindowID> {
+        let raw = CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]] ?? []
+        return Set(raw.compactMap { info in
+            guard (info["kCGWindowOwnerPID"] as? pid_t) == pid, (info["kCGWindowLayer"] as? Int) == 0 else { return nil }
+            return info["kCGWindowNumber"] as? CGWindowID
+        })
+    }
+
     /// The window-server id of a window, matched by owner and frame. While a window is
     /// being dragged the window server's origin can lag the AX frame, but the size is
     /// stable, so size is the fallback (frontmost match wins).

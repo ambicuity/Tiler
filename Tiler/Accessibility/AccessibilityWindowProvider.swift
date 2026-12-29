@@ -1,3 +1,4 @@
+#if !APP_STORE
 import AppKit
 import ApplicationServices
 import TilerKit
@@ -66,3 +67,4 @@ struct AccessibilityWindowProvider {
         )
     }
 }
+#endif

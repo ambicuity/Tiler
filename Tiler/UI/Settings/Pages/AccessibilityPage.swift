@@ -20,20 +20,22 @@ struct AccessibilityPage: View {
                         .foregroundStyle(granted ? .green : .red)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(granted ? "Tiler can arrange windows" : "Accessibility access is off")
+                        Text(granted ? "Tiler can arrange windows" : Edition.offTitle)
                             .font(.title3.weight(.semibold))
                         Text(granted
-                             ? "Accessibility permission is granted. Tiler resumes automatically if it is ever removed and restored."
-                             : "Give Tiler permission to arrange windows. Tiler notices the change automatically — no restart needed.")
+                             ? Edition.grantedMessage
+                             : Edition.missingMessage)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 HStack {
                     if granted {
-                        Button("Open Accessibility Settings") { env.accessibility.openSystemSettings() }
+                        #if !APP_STORE
+                        Button(Edition.setupButton) { env.accessibility.openSystemSettings() }
+                        #endif
                     } else {
-                        Button("Open Accessibility Settings") {
+                        Button(Edition.setupButton) {
                             env.accessibility.requestPermission()
                             env.accessibility.openSystemSettings()
                         }
@@ -49,11 +51,11 @@ struct AccessibilityPage: View {
                 }
             }
 
-            Section("Why Tiler needs access") {
-                Label("Tiler needs Accessibility permission to detect and reposition application windows.", systemImage: "macwindow")
-                Label("Tiler does not read document or window contents — only window positions and sizes.", systemImage: "lock.shield")
+            Section(Edition.whyHeader) {
+                Label(Edition.whyMessage, systemImage: "macwindow")
+                Label(Edition.whySymbolText, systemImage: "lock.shield")
                 Label("Tiler needs no network access. Nothing about your windows leaves this Mac.", systemImage: "hand.raised")
-                Label("Tiler asks for no other permissions.", systemImage: "checkmark.circle")
+                Label(Edition.permissions, systemImage: "checkmark.circle")
             }
 
             Section {
@@ -92,7 +94,7 @@ struct AccessibilityPage: View {
             }
         }
         .formStyle(.grouped)
-        .navigationTitle("Accessibility")
+        .navigationTitle(Edition.setupPaneTitle)
         .onAppear { env.accessibility.refresh() }
     }
 

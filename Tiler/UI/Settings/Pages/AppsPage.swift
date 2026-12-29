@@ -204,7 +204,10 @@ struct AppRuleEditor: View {
                     Picker("Trigger", selection: $rule.trigger) {
                         ForEach(RuleTrigger.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
-                    TextField("Window title contains", text: $titlePattern, prompt: Text("Optional"))
+                    if Edition.supportsWindowTitles || !titlePattern.isEmpty {
+                        TextField("Window title contains", text: $titlePattern, prompt: Text("Optional"))
+                        if !Edition.supportsWindowTitles { Text(Edition.titleFilterNote).font(.callout).foregroundStyle(.secondary) }
+                    }
                 }
                 Section("Do This") {
                     Picker("Action", selection: $kind) {

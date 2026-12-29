@@ -6,6 +6,13 @@ All notable changes to Tiler are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+- A Mac App Store edition (`Scripts/build-appstore.sh`). It runs in the App Sandbox and moves
+  windows through a companion shortcut in Apple's Shortcuts app instead of Accessibility.
+
+### Fixed
+- Undo and Restore keep their history when a window can't be moved, so you can try again.
+
 ## [1.0.1] - 2026-12-29
 
 ### Changed

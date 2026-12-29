@@ -240,16 +240,19 @@ private struct RegionInspector: View {
             TextField("Name", text: Binding(get: { region.name }, set: { name in update { var r = $0; r.name = name; return r } }))
             appPicker
             if let assignment = region.assignment {
-                TextField("Window title contains", text: Binding(
-                    get: { assignment.titleMatch?.pattern ?? "" },
-                    set: { text in
-                        update { r in
-                            var copy = r
-                            copy.assignment?.titleMatch = text.isEmpty ? nil : TitleMatch(mode: .contains, pattern: text)
-                            return copy
+                if Edition.supportsWindowTitles || assignment.titleMatch != nil {
+                    TextField("Window title contains", text: Binding(
+                        get: { assignment.titleMatch?.pattern ?? "" },
+                        set: { text in
+                            update { r in
+                                var copy = r
+                                copy.assignment?.titleMatch = text.isEmpty ? nil : TitleMatch(mode: .contains, pattern: text)
+                                return copy
+                            }
                         }
-                    }
-                ), prompt: Text("Optional"))
+                    ), prompt: Text("Optional"))
+                    if !Edition.supportsWindowTitles { Text(Edition.titleFilterNote).font(.callout).foregroundStyle(.secondary) }
+                }
                 Toggle("Launch if not running", isOn: Binding(
                     get: { assignment.launchIfNeeded },
                     set: { value in update { var r = $0; r.assignment?.launchIfNeeded = value; return r } }

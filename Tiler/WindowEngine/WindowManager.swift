@@ -32,6 +32,11 @@ enum ApplyResult: Equatable {
     case failed(AXError)
 }
 
+enum HistoryResult: Equatable {
+    case moved, nothingToDo
+    case failed(WindowRef, AXError)
+}
+
 /// The only component that writes window frames. Records undo history and placements.
 ///
 /// Tiler observes window *creation* only — never moves or resizes — so its own writes
@@ -87,7 +92,7 @@ final class WindowManager {
             : WindowGeometry.aligned(size: current.size, inZone: frame, within: display.visibleFrame, edgeTolerance: edgeTolerance)
 
         var outcome = WindowMover.setFrame(target, of: window, resizable: resizable)
-        if resizable, case let .moved(first) = outcome, !sizeMatches(first, target) {
+        if WindowMover.retriesSize, resizable, case let .moved(first) = outcome, !sizeMatches(first, target) {
             let retry = WindowMover.setFrame(target, of: window, resizable: true)
             // If the retry fails, the first write still moved the window: keep its result
             // so history and placement records match what's on screen.
@@ -125,25 +130,31 @@ final class WindowManager {
         return true
     }
 
-    /// Returns the most recently moved window to its previous frame.
-    func undo() -> WindowRef? {
+    /// Returns the most recently moved window to its previous frame. A window that couldn't be
+    /// moved keeps its history, so the user can try again.
+    func undo() -> HistoryResult {
         while let entry = history.popUndo() {
             guard entry.key.frame != nil else { continue } // window closed
-            _ = WindowMover.setFrame(entry.frame, of: entry.key, resizable: AX.isSettable(entry.key.element, kAXSizeAttribute))
+            if case let .failed(error) = WindowMover.setFrame(entry.frame, of: entry.key, resizable: entry.key.isResizable) {
+                history.record(entry.key, previousFrame: entry.frame)
+                return .failed(entry.key, error)
+            }
             forgetPlacement(of: entry.key)
-            return entry.key
+            return .moved
         }
-        return nil
+        return .nothingToDo
     }
 
     /// Returns a window to the frame it had before Tiler first moved it (or where the user
     /// last put it by hand).
-    func restore(_ window: WindowRef) -> Bool {
-        guard let original = history.originalFrame(for: window) else { return false }
-        _ = WindowMover.setFrame(original, of: window, resizable: AX.isSettable(window.element, kAXSizeAttribute))
+    func restore(_ window: WindowRef) -> HistoryResult {
+        guard let original = history.originalFrame(for: window) else { return .nothingToDo }
+        if case let .failed(error) = WindowMover.setFrame(original, of: window, resizable: window.isResizable) {
+            return .failed(window, error)
+        }
         history.forget(window)
         forgetPlacement(of: window)
-        return true
+        return .moved
     }
 
     /// Dragging a window out of the zone Tiler put it in brings back the size it had
@@ -153,7 +164,7 @@ final class WindowManager {
               WindowGeometry.approximatelyEqual(dragStart, record.frame, tolerance: Self.sizeTolerance),
               let original = history.originalFrame(for: window),
               !sizeMatches(original, current),
-              AX.isSettable(window.element, kAXSizeAttribute)
+              window.isResizable
         else { return false }
         let frame = WindowGeometry.unsnapped(current: current, restoring: original.size, cursor: cursor)
         _ = WindowMover.setFrame(frame, of: window, resizable: true)

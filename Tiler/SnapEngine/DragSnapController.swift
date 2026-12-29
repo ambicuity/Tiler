@@ -144,7 +144,7 @@ final class DragSnapController {
     private func confirmMove(_ session: inout Session, frame: CGRect, cursor point: CGPoint) {
         session.isMove = true
         session.windowNumber = WindowList.windowID(pid: session.window.pid, frame: frame)
-        if settings.behavior.restoreSizeOnUnsnap {
+        if Edition.supportsRestoreOnUnsnap, settings.behavior.restoreSizeOnUnsnap {
             _ = windows.restoreSizeForUnsnap(session.window, dragStart: session.startFrame, current: frame, cursor: point)
         }
     }

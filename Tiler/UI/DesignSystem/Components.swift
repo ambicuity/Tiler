@@ -35,7 +35,7 @@ enum EngineStatus: Equatable {
         switch self {
         case .active: "Active"
         case .paused: "Paused"
-        case .accessibilityRequired: "Accessibility Required"
+        case .accessibilityRequired: Edition.statusTitle
         case .noDisplays: "No Displays"
         case .error: "Error"
         }
@@ -46,7 +46,7 @@ enum EngineStatus: Equatable {
         case .active: "Window management active"
         case let .paused(until):
             if let until { "Resumes \(until.formatted(.relative(presentation: .named)))" } else { "Snapping and shortcuts are off" }
-        case .accessibilityRequired: "Give Tiler permission to arrange windows"
+        case .accessibilityRequired: Edition.noticeTitle
         case .noDisplays: "No displays are available"
         case let .error(message): message
         }
@@ -149,10 +149,10 @@ struct PermissionCallout: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("Give Tiler permission to arrange windows.", systemImage: "lock.shield")
+            Label(Edition.setupTitle, systemImage: "lock.shield")
                 .font(.headline)
             if !compact {
-                Text("Tiler uses Accessibility access only to find and reposition windows. It never reads what's inside them and needs no network access.")
+                Text(Edition.setupExplanation)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -163,12 +163,12 @@ struct PermissionCallout: View {
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button("Open Accessibility Settings") {
+            Button(Edition.setupButton) {
                 env.accessibility.requestPermission()
                 env.accessibility.openSystemSettings()
             }
             .buttonStyle(.glassProminent)
-            .accessibilityHint("Opens System Settings. Tiler notices the change automatically.")
+            .accessibilityHint(Edition.setupHint)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)

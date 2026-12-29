@@ -26,7 +26,7 @@ final class NoticeCenter {
 
         var title: String {
             switch self {
-            case .openAccessibilitySettings: "Open Accessibility Settings"
+            case .openAccessibilitySettings: Edition.setupButton
             case .openDesktopSettings: "Open Desktop & Dock Settings"
             case .restoreParkedWindows: "Restore Now"
             case let .openSettings(pane): "Open \(pane.title)"
@@ -71,8 +71,8 @@ extension NoticeCenter.Notice {
     static let accessibilityRequired = NoticeCenter.Notice(
         id: accessibilityID,
         kind: .error,
-        title: "Give Tiler permission to arrange windows",
-        message: "Tiler needs Accessibility access to move and resize windows. Snapping is paused until access is granted — your settings are kept.",
+        title: Edition.noticeTitle,
+        message: Edition.noticeMessage,
         action: .openAccessibilitySettings
     )
 }

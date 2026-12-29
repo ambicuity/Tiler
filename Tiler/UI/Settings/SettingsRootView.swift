@@ -115,8 +115,8 @@ struct EngineStatusCard: View {
                     .font(.callout.weight(.semibold))
                     .foregroundStyle(status.tint)
                 Text(env.accessibility.isGranted
-                     ? "Accessibility granted · \(count) display\(count == 1 ? "" : "s") mapped"
-                     : "Accessibility access needed")
+                     ? "\(Edition.readyDetail) · \(count) display\(count == 1 ? "" : "s") mapped"
+                     : Edition.missingDetail)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

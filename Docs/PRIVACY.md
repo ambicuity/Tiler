@@ -8,11 +8,26 @@ Tiler is a local utility. Its core promise: **nothing about your windows leaves 
   checks, analytics, crash reporting or telemetry.
 - No account, no sign-in, no cloud sync, no advertising, no tracking.
 - No reading of window or document contents. Tiler never captures screen pixels and does
-  not request Screen Recording, Automation, camera, microphone, location or contacts
-  permissions.
+  not request Screen Recording, camera, microphone, location or contacts permissions. The
+  App Store edition asks for Automation, only to run its own shortcut (see below).
 - No shell commands, no local server, no web content, no JavaScript.
 
+## The two editions
+
+Tiler comes as a direct download from GitHub and as a Mac App Store edition. Neither
+collects any data. They differ in how they move windows:
+
+- **Direct download:** uses the macOS Accessibility permission.
+- **Mac App Store edition:** runs in the App Sandbox and doesn't use Accessibility. It asks
+  Apple's Shortcuts app to run the "Tiler" shortcut, which you add during setup. Each run
+  receives the app's name, the window's number and its new position and size. This happens
+  on your Mac. If you sync shortcuts with iCloud, Apple syncs the shortcut itself like any
+  other. The edition never reads window titles.
+
 ## What Tiler reads, and why
+
+This table describes the direct download. The App Store edition reads only the window
+bounds, stacking order, owning app and display rows.
 
 | Data | Source | Purpose | Kept |
 |---|---|---|---|
@@ -27,7 +42,8 @@ Undo history and "windows placed on a display" records are held in memory, cappe
 
 ## What Tiler stores
 
-One file: `~/Library/Application Support/Tiler/configuration.json` containing your
+One file: `~/Library/Application Support/Tiler/configuration.json` (in the App Store
+edition, the same path inside `~/Library/Containers/engineer.riteshrana.tiler/Data`) containing your
 layouts, profiles, app rules (app names and bundle identifiers you chose), shortcuts,
 behavior and appearance preferences. It is written atomically, and it leaves your Mac
 only if you use **Export…**.
@@ -45,9 +61,10 @@ other app's logs.
 
 | Permission | Required | Why |
 |---|---|---|
-| Accessibility | Yes | To detect and reposition application windows |
+| Accessibility | Direct download only | To detect and reposition application windows |
+| Automation (Shortcuts Events) | App Store edition only | To run the "Tiler" shortcut that moves windows |
 | Login item | Optional, off by default | "Launch Tiler at login" (uses `SMAppService`) |
 
-Revoke Accessibility at any time in System Settings › Privacy & Security ›
+In the direct download, revoke Accessibility at any time in System Settings › Privacy & Security ›
 Accessibility. Tiler stops arranging windows immediately, keeps your settings, and
 resumes by itself if you grant access again.

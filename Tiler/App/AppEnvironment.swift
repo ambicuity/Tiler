@@ -96,7 +96,9 @@ final class AppEnvironment {
     // MARK: - Lifecycle
 
     func start() {
+        #if !APP_STORE
         AX.configureTimeout()
+        #endif
         appRules.layoutRunner = layoutRunner
         notices.onToast = { [weak self] message, symbol in self?.toasts.show(message, symbol: symbol) }
         hotKeys.onCommand = { [weak self] command in self?.perform(command) }
@@ -125,7 +127,7 @@ final class AppEnvironment {
         checkOtherWindowManagers()
         if !settings.configuration.hasCompletedOnboarding {
             showOnboarding()
-        } else if !accessibility.isGranted {
+        } else if accessibility.state == .denied {
             notices.post(.accessibilityRequired)
             openSettings(.accessibility)
         } else if settings.appearance.showSettingsOnLaunch {
@@ -312,6 +314,10 @@ final class AppEnvironment {
         case .denied, .unknown:
             notices.post(.accessibilityRequired)
             preview.hide()
+            #if APP_STORE
+            // The first check finishes after launch, so `start()` couldn't show this.
+            if settings.configuration.hasCompletedOnboarding { openSettings(.accessibility) }
+            #endif
         }
     }
 
