@@ -41,7 +41,15 @@ if [[ ! -f build/AppIcon.icns ]]; then
 fi
 cp build/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
-codesign --force --options runtime --timestamp=none \
+# Notarization rejects signatures without a secure timestamp; local identities can't use one.
+TIMESTAMP="--timestamp=none"
+if [[ "$SIGN_IDENTITY" != "-" ]]; then
+  # Look the identity up, because it may be given as a certificate hash.
+  MATCH="$(security find-identity -v -p codesigning | grep -F -- "$SIGN_IDENTITY" || true)"
+  if [[ "$MATCH" == *"Developer ID Application"* ]]; then TIMESTAMP="--timestamp"; fi
+fi
+
+codesign --force --options runtime "$TIMESTAMP" \
   --entitlements Tiler/Resources/Tiler.entitlements \
   --sign "$SIGN_IDENTITY" "$APP"
 codesign --verify --strict "$APP"

@@ -20,23 +20,30 @@ struct SettingsRootView: View {
     }
 
     private var sidebar: some View {
-        @Bindable var navigation = env.navigation
-        return List(selection: $navigation.selection) {
-            if navigation.searchText.trimmingCharacters(in: .whitespaces).isEmpty {
-                ForEach(SettingsPane.groups.indices, id: \.self) { index in
-                    Section {
-                        ForEach(SettingsPane.groups[index]) { pane in
-                            Label(pane.title, systemImage: pane.symbol).tag(pane)
-                        }
-                    }
-                }
+        Group {
+            if env.navigation.searchText.trimmingCharacters(in: .whitespaces).isEmpty {
+                paneList
             } else {
-                searchResults
+                // A list with a selection swallows mouse clicks on the result buttons.
+                List { searchResults }
             }
         }
         .safeAreaInset(edge: .bottom) {
             EngineStatusCard()
                 .padding(TilerMetrics.spacingM)
+        }
+    }
+
+    private var paneList: some View {
+        @Bindable var navigation = env.navigation
+        return List(selection: $navigation.selection) {
+            ForEach(SettingsPane.groups.indices, id: \.self) { index in
+                Section {
+                    ForEach(SettingsPane.groups[index]) { pane in
+                        Label(pane.title, systemImage: pane.symbol).tag(pane)
+                    }
+                }
+            }
         }
     }
 
@@ -59,6 +66,8 @@ struct SettingsRootView: View {
                     } icon: {
                         Image(systemName: result.symbol)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Opens \(result.pane.title)")

@@ -57,6 +57,9 @@ public struct UnitRect: Codable, Hashable, Sendable {
         )
     }
 
+    /// Unchanged when valid; otherwise clamped (for hand-edited or damaged files).
+    var repaired: UnitRect { isWithinUnitSquare ? self : clamped() }
+
     /// Rounds each *edge* to a multiple of `step`, so neighbouring regions stay flush.
     public func snapped(to step: Double) -> UnitRect {
         guard step > 0 else { return self }

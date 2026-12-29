@@ -6,6 +6,24 @@ All notable changes to Tiler are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-29
+
+### Changed
+- Releases are signed with a Developer ID certificate and notarized by Apple, so macOS opens
+  them without a workaround. Coming from 1.0.0, macOS may ask for Accessibility access again,
+  because the signature changed.
+
+### Fixed
+- Settings files that Tiler can't fully read, including files from a newer version, are
+  copied aside before anything is saved. One unreadable layout, rule or shortcut no longer
+  discards the others.
+- Importing an unrelated JSON file is refused instead of resetting every setting.
+- The menu bar no longer keeps showing an error after a failed save has recovered.
+- Settings search results respond to mouse clicks, and open a layout or app rule when its
+  page is already showing.
+- Test Window Movement puts the window back exactly where it was.
+- Developer ID builds get the secure timestamp that notarization requires.
+
 ## [1.0.0] - 2026-10-10: first public version (pre-release)
 
 ### Added

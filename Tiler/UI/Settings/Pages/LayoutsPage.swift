@@ -27,11 +27,11 @@ struct LayoutsPage: View {
         }
         .navigationTitle("Layouts")
         .toolbar { newLayoutMenu }
-        .onAppear {
-            if let focused = env.navigation.focusedLayoutID {
-                selection = focused
-                env.navigation.focusedLayoutID = nil
-            }
+        // Not onAppear: search can point here while this page is already open.
+        .onChange(of: env.navigation.focusedLayoutID, initial: true) { _, focused in
+            guard let focused else { return }
+            selection = focused
+            env.navigation.focusedLayoutID = nil
         }
     }
 

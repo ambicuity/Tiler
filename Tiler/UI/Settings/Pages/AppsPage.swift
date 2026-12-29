@@ -66,11 +66,11 @@ struct AppsPage: View {
             AppRuleEditor(rule: rule) { save($0) }
                 .environment(env)
         }
-        .onAppear {
-            if let id = env.navigation.focusedRuleID {
-                editing = rules.first { $0.id == id }
-                env.navigation.focusedRuleID = nil
-            }
+        // Not onAppear: search can point here while this page is already open.
+        .onChange(of: env.navigation.focusedRuleID, initial: true) { _, focused in
+            guard let focused else { return }
+            editing = rules.first { $0.id == focused }
+            env.navigation.focusedRuleID = nil
         }
     }
 

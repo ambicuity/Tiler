@@ -13,32 +13,24 @@ final class SettingsStore {
 
     private(set) var configuration: TilerConfiguration
     /// Set when the saved file could not be read and defaults were used instead.
-    private(set) var loadProblem: String?
+    let loadProblem: String?
+    /// Set while changes aren't reaching the disk; cleared by the next successful save.
+    private(set) var saveProblem: String?
 
     @ObservationIgnored var onChange: ((_ old: TilerConfiguration, _ new: TilerConfiguration) -> Void)?
+    /// False when an unreadable settings file is still in place and must not be overwritten.
+    @ObservationIgnored private let canSave: Bool
     @ObservationIgnored private let store: ConfigurationStore
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
 
     init(store: ConfigurationStore) {
         self.store = store
-        do {
-            if let saved = try store.load() {
-                configuration = saved
-            } else {
-                configuration = .makeDefault()
-                try store.save(configuration)
-            }
-        } catch {
-            Log.persistence.error("Configuration unreadable: \(String(describing: error), privacy: .public)")
-            configuration = .makeDefault()
-            var message = error.localizedDescription
-            if let fileStore = store as? FileConfigurationStore, !(error is ConfigurationError) {
-                if let backup = try? fileStore.backUpUnreadableFile() {
-                    message = "Tiler couldn't read its settings and started fresh. The old file was kept at \(backup.lastPathComponent)."
-                }
-            }
-            loadProblem = message
-        }
+        let outcome = ConfigurationLoader.load(from: store)
+        configuration = outcome.configuration
+        loadProblem = outcome.problem
+        canSave = outcome.canSave
+        // When saving is blocked this records the problem instead of writing.
+        if outcome.isNew { persist() }
     }
 
     // MARK: - Reading
@@ -82,10 +74,6 @@ final class SettingsStore {
 
     func replace(with configuration: TilerConfiguration) {
         update { _ in configuration.validated() }
-    }
-
-    func dismissLoadProblem() {
-        loadProblem = nil
     }
 
     func saveNow() {
@@ -146,11 +134,16 @@ final class SettingsStore {
     }
 
     private func persist() {
+        guard canSave else {
+            saveProblem = loadProblem
+            return
+        }
         do {
             try store.save(configuration)
+            if saveProblem != nil { saveProblem = nil }
         } catch {
             Log.persistence.error("Save failed: \(String(describing: error), privacy: .public)")
-            loadProblem = "Tiler couldn't save its settings: \(error.localizedDescription)"
+            saveProblem = "Tiler couldn't save its settings: \(error.localizedDescription)"
         }
     }
 }

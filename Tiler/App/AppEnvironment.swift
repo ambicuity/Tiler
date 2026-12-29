@@ -119,7 +119,7 @@ final class AppEnvironment {
         }
 
         if let problem = settings.loadProblem {
-            notices.post(.init(id: "settings", kind: .warning, title: "Settings were reset", message: problem, action: nil))
+            notices.post(.init(id: "settings", kind: .warning, title: "Problem with saved settings", message: problem, action: nil))
         }
         checkNativeTiling()
         checkOtherWindowManagers()
@@ -149,7 +149,7 @@ final class AppEnvironment {
         if !accessibility.isGranted { return .accessibilityRequired }
         if displays.graph.isEmpty { return .noDisplays }
         if case let .paused(until) = runtime.pause { return .paused(until: until) }
-        if let problem = settings.loadProblem { return .error(problem) }
+        if let problem = settings.saveProblem { return .error(problem) }
         return .active
     }
 

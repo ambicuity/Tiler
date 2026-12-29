@@ -39,8 +39,9 @@ struct AboutPage: View {
                 Button("Import…") {
                     run {
                         guard let imported = try ConfigurationTransfer.importConfiguration() else { return }
-                        env.settings.replace(with: imported)
-                        env.notices.toast("Configuration imported", symbol: "square.and.arrow.down")
+                        env.settings.replace(with: imported.value)
+                        let skipped = imported.issues == 0 ? "" : " · \(imported.issues) unreadable setting\(imported.issues == 1 ? "" : "s") skipped"
+                        env.notices.toast("Configuration imported\(skipped)", symbol: "square.and.arrow.down")
                     }
                 }
                 Button("Show Configuration File in Finder") { ConfigurationTransfer.revealConfigurationFile() }

@@ -122,10 +122,7 @@ final class CommandExecutor {
         else { return false }
         let behavior = settings.behavior
         let target = snapEngine.frame(for: .leftHalf, on: display, gap: behavior.windowGap, margin: behavior.edgeMargin)
-        guard case .applied = windows.apply(target, to: window, on: display, margin: behavior.edgeMargin, explicit: true) else { return false }
-        try? await Task.sleep(for: .seconds(1.2))
-        _ = windows.restore(window)
-        return true
+        return await windows.moveTemporarily(window, to: target, for: .seconds(1.2))
     }
 
     // MARK: - Private

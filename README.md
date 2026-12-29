@@ -27,11 +27,8 @@ material, needs no account, and never touches the network.
 2. Optionally, check it against the SHA-256 published with the release:
    `shasum -a 256 ~/Downloads/Tiler-<version>.dmg`
 3. Open the disk image and drag **Tiler** into **Applications**.
-4. Open Tiler. macOS says it can't verify the app, so click **Done**.
-5. Open **System Settings › Privacy & Security**, scroll to the message about Tiler, click
-   **Open Anyway**, and confirm. Or from Terminal:
-   `xattr -dr com.apple.quarantine /Applications/Tiler.app`
-6. Grant **Accessibility** when the onboarding asks.
+4. Open Tiler and confirm that you want to open an app downloaded from the internet.
+5. Grant **Accessibility** when the onboarding asks.
 
 Releases need an Apple silicon Mac. To run Tiler on an Intel Mac, or if you'd rather not
 run a downloaded app, build it yourself (below).
@@ -198,7 +195,7 @@ why.
 ## Testing
 
 ```sh
-Scripts/test.sh                # 126 unit tests (Swift Testing), with only the CLT
+Scripts/test.sh                # 134 unit tests (Swift Testing), with only the CLT
 ```
 
 The unit tests cover:
@@ -248,7 +245,7 @@ Verified on macOS 26.5.1, one 1680×1050 display, with only the Command Line Too
 (Xcode not installed):
 
 - `swift build` finishes with 0 errors and 0 warnings in Swift 6 strict concurrency
-  mode, and all 126 unit tests pass.
+  mode, and all 134 unit tests pass.
 - Tiler launches as a menu bar utility, idling at 0.0% CPU and about 52 MB RSS.
 - `swift Scripts/e2e.swift`: **60 passed, 0 failed**. The 5 edge and corner drag frame
   checks were skipped because macOS edge tiling is on here, which leaves where
@@ -268,8 +265,10 @@ Verified on macOS 26.5.1, one 1680×1050 display, with only the Command Line Too
 - Rendering was inspected by eye: the Settings window with the permission-denied state,
   the menu bar popover, Snap Mode and the Command Palette.
 
+Re-verified on macOS 27.2.1 with Xcode 27.3: the build, all 134 unit tests, the
+end-to-end suite (60 passed, the same 5 skipped) and all 10 XCUITests in `UITests/`.
+
 **Not yet verified:**
-- The XCUITest suite in `UITests/` needs full Xcode; it's written but hasn't been run.
 - Multiple physical displays. Multi-display geometry, including negative coordinates
   and portrait and stacked arrangements, is covered only by unit tests.
 - A VoiceOver walkthrough, Increase Contrast and Reduce Transparency visuals, and
@@ -294,10 +293,9 @@ Verified on macOS 26.5.1, one 1680×1050 display, with only the Command Line Too
 Controlling other apps' windows through Accessibility isn't allowed inside the App
 Sandbox, so Tiler ships outside it. Builds on the
 [Releases](https://github.com/ambicuity/Tiler/releases) page are signed with the
-project's own "Tiler Local Signing" certificate with the hardened runtime, but they are
-**not notarized by Apple**, because notarization requires a paid Apple Developer
-membership. They are built for Apple silicon. Developer ID signing and notarization
-remain the goal.
+developer's Developer ID certificate with the hardened runtime and, from 1.0.1 on, notarized
+by Apple. (1.0.0 was signed with a local certificate and not notarized.) They are built for
+Apple silicon.
 Updates (for example Sparkle) would plug in as a separate module; the engine doesn't
 depend on any update mechanism. Launch at login uses `SMAppService`.
 

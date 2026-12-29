@@ -106,16 +106,16 @@ struct PersistenceTests {
         #expect(empty.validated().profiles.count == 1)
     }
 
-    @Test("backup moves unreadable files aside")
+    @Test("backup keeps a copy of unreadable files")
     func backup() throws {
         let directory = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
         let store = FileConfigurationStore(directory: directory)
         try Data("not json".utf8).write(to: store.fileURL)
         #expect(throws: (any Error).self) { try store.load() }
-        let backup = try store.backUpUnreadableFile()
+        let backup = try #require(try store.backUpUnreadableFile())
         #expect(FileManager.default.fileExists(atPath: backup.path(percentEncoded: false)))
-        #expect(try store.load() == nil)
+        #expect(try Data(contentsOf: backup) == Data("not json".utf8))
     }
 
     @Test("in-memory store for previews")

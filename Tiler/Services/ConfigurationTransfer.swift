@@ -16,14 +16,15 @@ enum ConfigurationTransfer {
         return true
     }
 
-    /// Returns nil when the user cancelled.
-    static func importConfiguration() throws -> TilerConfiguration? {
+    /// Returns nil when the user cancelled. `issues` counts entries that couldn't be read.
+    static func importConfiguration() throws -> (value: TilerConfiguration, issues: Int)? {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.json]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
-        return try ConfigurationCoder.decode(Data(contentsOf: url))
+        let data = try Data(contentsOf: url)
+        return try DecodingIssues.counting { try ConfigurationCoder.decode(data) }
     }
 
     static func revealConfigurationFile() {

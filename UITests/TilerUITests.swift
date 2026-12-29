@@ -6,10 +6,11 @@ import XCTest
 ///
 /// Window-moving behavior is covered by the TilerKit unit tests; these tests cover the
 /// app's surfaces. Requires full Xcode (XCUITest is not part of the Command Line Tools).
+@MainActor
 final class TilerUITests: XCTestCase {
     private var app: XCUIApplication!
 
-    override func setUp() {
+    override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
     }
@@ -17,6 +18,12 @@ final class TilerUITests: XCTestCase {
     private func launch(_ arguments: [String]) {
         app.launchArguments = ["--ui-testing"] + arguments
         app.launch()
+    }
+
+    /// The layout editor's name field. SwiftUI labels it through a linked title element,
+    /// which XCUITest's name lookup ignores, so it is matched by its value.
+    private func layoutNameField(showing name: String) -> XCUIElement {
+        app.textFields.matching(NSPredicate(format: "value == %@", name)).firstMatch
     }
 
     func testOnboardingFlowAdvancesAndCanBeSkipped() {
@@ -49,14 +56,26 @@ final class TilerUITests: XCTestCase {
         XCTAssertTrue(app.buttons.containing(NSPredicate(format: "label CONTAINS 'Developer'")).firstMatch.waitForExistence(timeout: 2))
     }
 
+    func testSearchOpensLayoutWhileLayoutsPageIsOpen() {
+        launch(["--skip-onboarding", "--open-settings"])
+        app.outlines.firstMatch.staticTexts["Layouts"].click()
+        XCTAssertTrue(layoutNameField(showing: "Two Columns").waitForExistence(timeout: 5))
+        let search = app.searchFields.firstMatch
+        search.click()
+        search.typeText("Pillar")
+        let result = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Pillar'")).firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 2))
+        result.click()
+        XCTAssertTrue(layoutNameField(showing: "Pillar").waitForExistence(timeout: 5))
+    }
+
     func testCreateLayoutFromPreset() {
         launch(["--skip-onboarding", "--open-settings"])
         app.outlines.firstMatch.staticTexts["Layouts"].click()
-        app.buttons["New Layout"].firstMatch.click()
+        app.menuButtons["New Layout"].firstMatch.click()
         app.menuItems["From Preset"].hover()
         app.menuItems["Pillar"].click()
-        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 2))
-        XCTAssertEqual(app.textFields["Name"].value as? String, "Pillar")
+        XCTAssertTrue(layoutNameField(showing: "Pillar").waitForExistence(timeout: 5))
     }
 
     func testShortcutRecorderShowsRecordingState() {
@@ -94,7 +113,8 @@ final class TilerUITests: XCTestCase {
         let dark = app.radioButtons["Dark"]
         XCTAssertTrue(dark.waitForExistence(timeout: 2))
         dark.click()
-        XCTAssertTrue(dark.isSelected)
+        // macOS radio buttons report their state as the value, not as `isSelected`.
+        XCTAssertEqual(dark.value as? Int, 1)
         app.radioButtons["System"].click()
     }
 
