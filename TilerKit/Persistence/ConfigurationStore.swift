@@ -4,6 +4,7 @@ import Synchronization
 public enum ConfigurationError: Error, Equatable, LocalizedError {
     case newerSchema(Int)
     case unsupportedSchema(Int)
+    case notAConfiguration
 
     public var errorDescription: String? {
         switch self {
@@ -11,6 +12,8 @@ public enum ConfigurationError: Error, Equatable, LocalizedError {
             "This configuration was made by a newer version of Tiler (format \(version)). Update Tiler to open it."
         case let .unsupportedSchema(version):
             "This configuration uses an unsupported format (\(version))."
+        case .notAConfiguration:
+            "This file isn't a Tiler configuration."
         }
     }
 }
@@ -19,6 +22,9 @@ public protocol ConfigurationStore: Sendable {
     /// Returns nil when nothing has been saved yet.
     func load() throws -> TilerConfiguration?
     func save(_ configuration: TilerConfiguration) throws
+    /// Copies a file Tiler couldn't fully read before it is overwritten. Returns the
+    /// copy's location, or nil when the store has no file.
+    func backUpUnreadableFile() throws -> URL?
 }
 
 /// Encoding shared by the store, export and import.
@@ -48,6 +54,11 @@ public enum ConfigurationMigrator {
         var behavior: BehaviorSettings?
         var appearance: AppearanceSettings?
         var hasCompletedOnboarding: Bool?
+
+        /// Every field is optional, so any unrelated JSON object would decode.
+        var isRecognizable: Bool {
+            layouts != nil || appRules != nil || shortcuts != nil || behavior != nil || appearance != nil
+        }
     }
 
     public static func decode(_ data: Data) throws -> TilerConfiguration {
@@ -57,8 +68,10 @@ public enum ConfigurationMigrator {
         case TilerConfiguration.currentSchemaVersion:
             return try decoder.decode(TilerConfiguration.self, from: data).validated()
         case 0:
+            let legacy = try decoder.decode(LegacyConfigurationV0.self, from: data)
+            guard legacy.isRecognizable else { throw ConfigurationError.notAConfiguration }
             Log.persistence.notice("Migrating configuration from schema 0")
-            return migrate(try decoder.decode(LegacyConfigurationV0.self, from: data))
+            return migrate(legacy)
         case let newer where newer > TilerConfiguration.currentSchemaVersion:
             throw ConfigurationError.newerSchema(newer)
         default:
@@ -111,12 +124,12 @@ public struct FileConfigurationStore: ConfigurationStore {
         try ConfigurationCoder.encode(configuration).write(to: fileURL, options: .atomic)
     }
 
-    /// Moves an unreadable file aside so the user's data is never overwritten silently.
+    /// Keeps a copy so the user's data is never overwritten silently.
     @discardableResult
-    public func backUpUnreadableFile() throws -> URL {
+    public func backUpUnreadableFile() throws -> URL? {
         let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
         let backup = fileURL.deletingLastPathComponent().appending(path: "configuration-\(stamp).unreadable.json")
-        try FileManager.default.moveItem(at: fileURL, to: backup)
+        try FileManager.default.copyItem(at: fileURL, to: backup)
         return backup
     }
 }
@@ -136,4 +149,6 @@ public final class InMemoryConfigurationStore: ConfigurationStore {
     public func save(_ configuration: TilerConfiguration) throws {
         storage.withLock { $0 = configuration }
     }
+
+    public func backUpUnreadableFile() throws -> URL? { nil }
 }

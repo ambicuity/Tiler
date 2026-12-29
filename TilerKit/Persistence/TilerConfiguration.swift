@@ -67,7 +67,8 @@ public struct TilerConfiguration: Codable, Equatable, Sendable {
 
     /// Repairs references after import, migration or deletion:
     /// - at least one profile exists and the active id points at one;
-    /// - shortcuts and default layouts never point at deleted layouts.
+    /// - shortcuts and default layouts never point at deleted layouts;
+    /// - every rectangle lies on the display.
     /// App rules that reference a missing layout are kept (the UI flags them).
     public func validated() -> TilerConfiguration {
         var copy = self
@@ -78,12 +79,27 @@ public struct TilerConfiguration: Codable, Equatable, Sendable {
         if !copy.profiles.contains(where: { $0.id == copy.activeProfileID }) {
             copy.activeProfileID = copy.profiles[0].id
         }
+        copy.layouts = copy.layouts.map { layout in
+            var l = layout
+            l.regions = layout.regions.map { region in
+                var r = region
+                r.unitRect = region.unitRect.repaired
+                return r
+            }
+            return l
+        }
         let layoutIDs = Set(copy.layouts.map(\.id))
         copy.profiles = copy.profiles.map { profile in
             var p = profile
             p.shortcuts = p.shortcuts.filter { binding in
                 if case let .applyLayout(id) = binding.command { return layoutIDs.contains(id) }
                 return true
+            }
+            p.appRules = p.appRules.map { rule in
+                guard case let .custom(unit) = rule.action else { return rule }
+                var r = rule
+                r.action = .custom(unit.repaired)
+                return r
             }
             if let id = p.defaultLayoutID, !layoutIDs.contains(id) {
                 p.defaultLayoutID = nil
@@ -102,9 +118,9 @@ extension TilerConfiguration {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        let profiles: [Profile] = c.value(.profiles, default: [])
+        let profiles: [Profile] = c.elements(.profiles, default: [])
         self.init(
-            layouts: c.value(.layouts, default: LayoutPresets.makeDefaults()),
+            layouts: c.elements(.layouts, default: LayoutPresets.makeDefaults()),
             profiles: profiles,
             activeProfileID: c.value(.activeProfileID, default: profiles.first?.id ?? UUID()),
             appearance: c.value(.appearance, default: AppearanceSettings()),

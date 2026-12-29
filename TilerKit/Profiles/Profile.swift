@@ -84,9 +84,9 @@ extension Profile {
             name: c.value(.name, default: "Profile"),
             symbol: c.value(.symbol, default: "person.crop.rectangle.stack"),
             defaultLayoutID: c.value(.defaultLayoutID, default: nil),
-            appRules: c.value(.appRules, default: []),
+            appRules: c.elements(.appRules, default: []),
             behavior: c.value(.behavior, default: BehaviorSettings()),
-            shortcuts: c.value(.shortcuts, default: DefaultShortcuts.bindings())
+            shortcuts: c.elements(.shortcuts, default: DefaultShortcuts.bindings())
         )
     }
 }

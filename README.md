@@ -198,7 +198,7 @@ why.
 ## Testing
 
 ```sh
-Scripts/test.sh                # 126 unit tests (Swift Testing), with only the CLT
+Scripts/test.sh                # 134 unit tests (Swift Testing), with only the CLT
 ```
 
 The unit tests cover:
@@ -248,7 +248,7 @@ Verified on macOS 26.5.1, one 1680×1050 display, with only the Command Line Too
 (Xcode not installed):
 
 - `swift build` finishes with 0 errors and 0 warnings in Swift 6 strict concurrency
-  mode, and all 126 unit tests pass.
+  mode, and all 134 unit tests pass.
 - Tiler launches as a menu bar utility, idling at 0.0% CPU and about 52 MB RSS.
 - `swift Scripts/e2e.swift`: **60 passed, 0 failed**. The 5 edge and corner drag frame
   checks were skipped because macOS edge tiling is on here, which leaves where
@@ -268,8 +268,10 @@ Verified on macOS 26.5.1, one 1680×1050 display, with only the Command Line Too
 - Rendering was inspected by eye: the Settings window with the permission-denied state,
   the menu bar popover, Snap Mode and the Command Palette.
 
+Re-verified on macOS 27.2.1 with Xcode 27.3: the build, all 134 unit tests, the
+end-to-end suite (60 passed, the same 5 skipped) and all 10 XCUITests in `UITests/`.
+
 **Not yet verified:**
-- The XCUITest suite in `UITests/` needs full Xcode; it's written but hasn't been run.
 - Multiple physical displays. Multi-display geometry, including negative coordinates
   and portrait and stacked arrangements, is covered only by unit tests.
 - A VoiceOver walkthrough, Increase Contrast and Reduce Transparency visuals, and

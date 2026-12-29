@@ -114,12 +114,23 @@ final class WindowManager {
         return resizable ? .applied(actual) : .movedWithoutResize(actual)
     }
 
+    /// Moves a window and puts it back, leaving Undo, Restore and placements untouched.
+    func moveTemporarily(_ window: WindowRef, to frame: CGRect, for duration: Duration) async -> Bool {
+        let (classification, snapshot) = classify(window, explicit: true)
+        guard case let .manageable(resizable) = classification, let original = snapshot.frame,
+              case .moved = WindowMover.setFrame(frame, of: window, resizable: resizable)
+        else { return false }
+        try? await Task.sleep(for: duration)
+        guard case .moved = WindowMover.setFrame(original, of: window, resizable: resizable) else { return false }
+        return true
+    }
+
     /// Returns the most recently moved window to its previous frame.
     func undo() -> WindowRef? {
         while let entry = history.popUndo() {
             guard entry.key.frame != nil else { continue } // window closed
             _ = WindowMover.setFrame(entry.frame, of: entry.key, resizable: AX.isSettable(entry.key.element, kAXSizeAttribute))
-            placements[entry.key] = nil
+            forgetPlacement(of: entry.key)
             return entry.key
         }
         return nil
@@ -131,7 +142,7 @@ final class WindowManager {
         guard let original = history.originalFrame(for: window) else { return false }
         _ = WindowMover.setFrame(original, of: window, resizable: AX.isSettable(window.element, kAXSizeAttribute))
         history.forget(window)
-        placements[window] = nil
+        forgetPlacement(of: window)
         return true
     }
 
@@ -146,7 +157,7 @@ final class WindowManager {
         else { return false }
         let frame = WindowGeometry.unsnapped(current: current, restoring: original.size, cursor: cursor)
         _ = WindowMover.setFrame(frame, of: window, resizable: true)
-        placements[window] = nil
+        forgetPlacement(of: window)
         return true
     }
 
@@ -165,7 +176,7 @@ final class WindowManager {
         var restored = 0
         for (window, record) in records {
             guard window.frame != nil else {
-                placements[window] = nil
+                forgetPlacement(of: window)
                 continue
             }
             let frame = record.zone.map { WindowGeometry.frame(for: $0, in: display.visibleFrame, gap: gap, margin: margin) }
@@ -180,6 +191,13 @@ final class WindowManager {
 
     private func sizeMatches(_ a: CGRect, _ b: CGRect) -> Bool {
         abs(a.width - b.width) <= Self.sizeTolerance && abs(a.height - b.height) <= Self.sizeTolerance
+    }
+
+    /// Also drops the window from the eviction order; a stale entry there would later
+    /// evict a live placement of the same window.
+    private func forgetPlacement(of window: WindowRef) {
+        placements[window] = nil
+        placementOrder.removeAll { $0 == window }
     }
 
     private func remember(_ window: WindowRef, frame: CGRect, on display: DisplayDescriptor, context: PlacementContext) {
